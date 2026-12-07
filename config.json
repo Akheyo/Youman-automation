@@ -303,6 +303,15 @@
             "tooltip": "Config.freigebenTooltip"
           }
         },
+        "diagnose": {
+          "type": "inputText",
+          "required": false,
+          "label": "Config.diagnoseLabel",
+          "options": {
+            "defaultValue": "",
+            "tooltip": "Config.diagnoseTooltip"
+          }
+        },
         "altInserateAendern": {
           "type": "inputText",
           "required": false,
