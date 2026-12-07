@@ -208,6 +208,8 @@ class Abgleich
         $versandLoeschen = $this->einstellungen->versandLoeschen();
         $geloeschtListe = array();
         $freigegebenListe = array();
+        $diagnose = $this->einstellungen->diagnoseIds();
+        $diagnoseGesehen = array();
         // Verlaengert wird nur im ganzen Durchlauf, nicht in der Flow-Aktion.
         $verlaengernTage = count($nurDiese) === 0 ? $this->einstellungen->verlaengernTage() : 0;
         $jetzt = time();
@@ -409,6 +411,37 @@ class Abgleich
                 $tat = Entscheidung::NICHTS;
             }
 
+            // Diagnose: alles, was zur Entscheidung gefuehrt hat, fuer die
+            // Artikel im Feld "Diagnose".
+            if (isset($diagnose[$artikelId])) {
+                $diagnoseGesehen[$artikelId] = true;
+                $preise = array();
+                foreach ((array) (isset($roh['variationSalesPrices']) ? $roh['variationSalesPrices'] : array()) as $vp) {
+                    $vp = (array) $vp;
+                    $preise[] = 'Liste ' . (isset($vp['salesPriceId']) ? $vp['salesPriceId'] : '?')
+                        . ': ' . (isset($vp['price']) ? $vp['price'] : '?');
+                }
+                $this->getLogger(__METHOD__)->info('MaschinensucherMarkt::log.diagnose', array(
+                    'artikel'            => $artikelId,
+                    'markiert'           => $markiert,
+                    'bestandNetto'       => $artikel['bestand'],
+                    'warenbestand'       => $artikel['warenbestand'],
+                    'preisInPlenty'      => $artikel['preis'],
+                    'ausErsatzliste'     => $artikel['preisErsatz'],
+                    'alleVerkaufspreise' => implode(' | ', $preise),
+                    'preisAnMaschinensucher' => isset($gebaut['koerper']['price']) ? $gebaut['koerper']['price'] . ' (netto)' : 'keiner',
+                    'maengel'            => $gebaut['maengel'],
+                    'inserat'            => $bekannt !== null ? (int) $bekannt->inseratId : 0,
+                    'zustandDrueben'     => $bekannt !== null ? (string) $bekannt->zustand : 'kein Inserat',
+                    'perApiAngelegt'     => $bekannt !== null && (int) $bekannt->perApi === 1,
+                    'alteInserateAendernErlaubt' => $this->einstellungen->altInserateAendern($artikelId),
+                    'freigegeben'        => $this->einstellungen->freigegebenNamentlich($artikelId),
+                    'inhaltGeaendertSeitLetztemSenden' => $bekannt === null || (string) $bekannt->fingerabdruck !== $neuerAbdruck,
+                    'entscheidung'       => $tat,
+                    'grund'              => $entscheidung['grund'],
+                ));
+            }
+
             // Einmal markiert gesehen: Ab jetzt nimmt eine entfernte
             // Markierung das Inserat vom Markt. Nicht im Probelauf - der
             // aendert an der Zuordnung nichts.
@@ -568,6 +601,15 @@ class Abgleich
             $this->getLogger(__METHOD__)->info('MaschinensucherMarkt::log.vorhaben', array_slice($vorhaben, 0, 50));
         }
 
+        foreach ($diagnose as $id => $egal) {
+            if (!isset($diagnoseGesehen[$id]) && count($nurDiese) === 0) {
+                $this->getLogger(__METHOD__)->info('MaschinensucherMarkt::log.diagnose', array(
+                    'artikel' => $id,
+                    'grund'   => 'Nicht im Abgleich: Der Artikel hat keine Markierung (und wurde nie vom Plugin verwaltet), '
+                        . 'ist freigegeben, oder Plenty findet ihn im Suchindex nicht.',
+                ));
+            }
+        }
         if (count($freigegebenListe) > 0) {
             $this->getLogger(__METHOD__)->info('MaschinensucherMarkt::log.freigegeben', array_slice($freigegebenListe, 0, 100));
         }

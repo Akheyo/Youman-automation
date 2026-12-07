@@ -300,6 +300,24 @@ class Einstellungen
     }
 
     /**
+     * Artikel-IDs aus dem Feld "Diagnose": Fuer diese schreibt der Abgleich
+     * je Lauf ins Protokoll, was er sieht und warum er wie entscheidet.
+     *
+     * @return array artikelId => true
+     */
+    public function diagnoseIds()
+    {
+        $wert = str_replace(array(';', ' ', "\n", "\r", "\t"), ',', (string) $this->wert('diagnose', ''));
+        $ids = array();
+        foreach (explode(',', $wert) as $teil) {
+            if ((int) trim($teil) > 0) {
+                $ids[(int) trim($teil)] = true;
+            }
+        }
+        return $ids;
+    }
+
+    /**
      * Steht die Artikel-ID ausdruecklich im Feld Freigeben (nicht ueber
      * "alle")? Dann wird ihr Inhalt bei Maschinensucher nie ueberschrieben,
      * auch wenn der Artikel markiert ist.
