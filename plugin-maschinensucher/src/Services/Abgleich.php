@@ -3,6 +3,7 @@
 namespace MaschinensucherMarkt\Services;
 
 use MaschinensucherMarkt\Api\Zugang;
+use MaschinensucherMarkt\Logik\Ablehnung;
 use MaschinensucherMarkt\Logik\Antwort;
 use MaschinensucherMarkt\Logik\Artikelabbildung;
 use MaschinensucherMarkt\Logik\Entscheidung;
@@ -299,6 +300,11 @@ class Abgleich
             if ($bilderZaehlen) {
                 $bildAdressen = $this->bilder->adressen($artikelId);
             }
+            // Womit verglichen wird: Eine alte Ablehnung zaehlt nicht fuer
+            // immer, nach einem Tag geht der Stand neu raus.
+            $alterAbdruck = $bekannt !== null
+                ? Ablehnung::wirksamerAbdruck((string) $bekannt->fingerabdruck, (int) $bekannt->perApi, $jetzt)
+                : '';
             $neuerAbdruck = count($gebaut['koerper']) > 0
                 ? Inseratdaten::fingerabdruck($bildAdressen === null
                     ? $gebaut['koerper']
@@ -375,7 +381,7 @@ class Abgleich
                 'maengel'            => $gebaut['maengel'],
                 'inseratId'          => $bekannt !== null ? (int) $bekannt->inseratId : 0,
                 'zustand'            => $bekannt !== null ? (string) $bekannt->zustand : 'unbekannt',
-                'fingerabdruck'      => $bekannt !== null ? (string) $bekannt->fingerabdruck : '',
+                'fingerabdruck'      => $alterAbdruck,
                 'neuerFingerabdruck' => $neuerAbdruck,
                 // Verwaltet ist, was das Plugin selbst schon einmal
                 // geschrieben hat. Nur fuer solche Inserate ist eine
@@ -436,7 +442,11 @@ class Abgleich
                     'perApiAngelegt'     => $bekannt !== null && (int) $bekannt->perApi === 1,
                     'alteInserateAendernErlaubt' => $this->einstellungen->altInserateAendern($artikelId),
                     'freigegeben'        => $this->einstellungen->freigegebenNamentlich($artikelId),
-                    'inhaltGeaendertSeitLetztemSenden' => $bekannt === null || (string) $bekannt->fingerabdruck !== $neuerAbdruck,
+                    'inhaltGeaendertSeitLetztemSenden' => $bekannt === null || $alterAbdruck !== $neuerAbdruck,
+                    'letzteMeldung'      => $bekannt !== null ? (string) $bekannt->meldung : '',
+                    'abgelehntVorStunden' => $bekannt !== null && Ablehnung::zeit((string) $bekannt->fingerabdruck) > 0
+                        ? (int) floor(($jetzt - Ablehnung::zeit((string) $bekannt->fingerabdruck)) / 3600)
+                        : -1,
                     'entscheidung'       => $tat,
                     'grund'              => $entscheidung['grund'],
                 ));
@@ -706,11 +716,12 @@ class Abgleich
             return array('ok' => true, 'meldung' => '');
         }
         if ($vorgefunden && $antwort['art'] === Antwort::ABGELEHNT) {
-            // Abgelehnt: den neuen Stand trotzdem als "gesehen" merken, sonst
-            // versucht es jeder Lauf erneut. Erst eine weitere Aenderung am
-            // Artikel loest den naechsten Versuch aus.
+            // Abgelehnt: den neuen Stand mit Zeitpunkt merken, sonst versucht
+            // es jeder Lauf erneut. Nach einem Tag (oder bei einer weiteren
+            // Aenderung am Artikel) geht er neu raus — Maschinensucher kann
+            // inzwischen etwas freigeschaltet haben.
             $meldung = 'Aendern eines vorgefundenen Inserats abgelehnt: ' . $antwort['meldung'];
-            $this->merken($bekannt, null, $neuerAbdruck, null, $meldung);
+            $this->merken($bekannt, null, Ablehnung::merken($neuerAbdruck, time()), null, $meldung);
             $this->getLogger(__METHOD__)->warning('MaschinensucherMarkt::log.altInseratAbgelehnt', array(
                 'artikel' => (int) $artikel['itemId'],
                 'inserat' => (int) $inseratId,
