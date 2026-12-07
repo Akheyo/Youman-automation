@@ -17,6 +17,7 @@ foreach (glob(__DIR__ . '/../src/Logik/*.php') as $datei) {
     require_once $datei;
 }
 
+use MaschinensucherMarkt\Logik\Ablehnung;
 use MaschinensucherMarkt\Logik\Antwort;
 use MaschinensucherMarkt\Logik\Bestandsabgleich;
 use MaschinensucherMarkt\Logik\Entscheidung;
@@ -901,5 +902,21 @@ $p->gleich(false, $fest['priceNegotiable'], 'Festpreis: priceNegotiable false');
 $vb = Inseratdaten::bauen($artikelApi, array_merge($umgebungApi, array('preisVerhandelbar' => true)))['koerper'];
 $p->gleich(true, $vb['priceNegotiable'], 'VB: priceNegotiable true');
 $p->gleich(true, Inseratdaten::fingerabdruck($fest) !== Inseratdaten::fingerabdruck($vb), 'Umstellen aendert den Fingerabdruck - Inserate gehen neu raus');
+
+// --- Abgelehnte Aenderungen alter Inserate ------------------------------------
+$p->gruppe('Ablehnung');
+$jetzt = 1800000000;
+$gemerkt = Ablehnung::merken('abc123', $jetzt);
+$p->gleich($jetzt, Ablehnung::zeit($gemerkt), 'Zeitpunkt der Ablehnung wird gelesen');
+$p->gleich(0, Ablehnung::zeit('abc123'), 'normaler Fingerabdruck ist keine Ablehnung');
+$p->gleich('abc123', Ablehnung::wirksamerAbdruck($gemerkt, 0, $jetzt + 3600), 'frische Ablehnung: nicht sofort nochmal');
+$p->gleich('', Ablehnung::wirksamerAbdruck($gemerkt, 0, $jetzt + Ablehnung::WARTEZEIT), 'nach 24 Std. geht es neu raus');
+$p->gleich('', Ablehnung::wirksamerAbdruck('abc123', 0, $jetzt), 'alte Ablehnung ohne Zeitpunkt (vorgefunden): neu versuchen');
+$p->gleich('abc123', Ablehnung::wirksamerAbdruck('abc123', 1, $jetzt), 'per API angelegt: Fingerabdruck gilt normal');
+$p->gleich('', Ablehnung::wirksamerAbdruck('', 0, $jetzt), 'kein Stand bleibt kein Stand');
+$p->gleich(true, Entscheidung::hatSichGeaendert(array('fingerabdruck' => Ablehnung::wirksamerAbdruck($gemerkt, 0, $jetzt + 60), 'neuerFingerabdruck' => 'neu999')),
+    'frische Ablehnung, aber Artikel geaendert: neuer Versuch');
+$p->gleich(false, Entscheidung::hatSichGeaendert(array('fingerabdruck' => Ablehnung::wirksamerAbdruck($gemerkt, 0, $jetzt + 60), 'neuerFingerabdruck' => 'abc123')),
+    'frische Ablehnung, Artikel gleich: warten');
 
 exit($p->bericht());
