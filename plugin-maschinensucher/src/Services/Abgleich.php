@@ -6,6 +6,7 @@ use MaschinensucherMarkt\Api\Zugang;
 use MaschinensucherMarkt\Logik\Ablehnung;
 use MaschinensucherMarkt\Logik\Antwort;
 use MaschinensucherMarkt\Logik\Artikelabbildung;
+use MaschinensucherMarkt\Logik\Dokumente;
 use MaschinensucherMarkt\Logik\Entscheidung;
 use MaschinensucherMarkt\Logik\Inseratdaten;
 use MaschinensucherMarkt\Logik\Laufzeit;
@@ -702,6 +703,25 @@ class Abgleich
 
         $vorgefunden = $bekannt !== null && (int) $bekannt->perApi !== 1;
         $antwort = $this->api->aendern($inseratId, $koerper);
+        if ($vorgefunden && $antwort['art'] === Antwort::ABGELEHNT && !isset($koerper['docs'])
+            && Dokumente::betrifft($antwort)) {
+            // Alte Inserate: Maschinensucher prueft beim Aendern die schon
+            // angehaengten Dokumente und lehnt ab. Mit den gueltigen davon
+            // nochmal versuchen.
+            $gelesen = $this->api->inserat($inseratId);
+            if (Antwort::istOk($gelesen)) {
+                $dokumente = Dokumente::aufteilen($gelesen['daten']);
+                $koerper['docs'] = $dokumente['behalten'];
+                $antwort = $this->api->aendern($inseratId, $koerper);
+                $this->getLogger(__METHOD__)->info('MaschinensucherMarkt::log.dokumenteNeu', array(
+                    'artikel'  => (int) $artikel['itemId'],
+                    'inserat'  => (int) $inseratId,
+                    'behalten' => $dokumente['behalten'],
+                    'entfernt' => $dokumente['weg'],
+                    'ergebnis' => Antwort::istOk($antwort) ? 'angenommen' : $antwort['meldung'],
+                ));
+            }
+        }
         if (Antwort::istOk($antwort)) {
             if ($vorgefunden) {
                 // Maschinensucher hat die Aenderung eines vorgefundenen
