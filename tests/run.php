@@ -20,6 +20,7 @@ foreach (glob(__DIR__ . '/../src/Logik/*.php') as $datei) {
 use MaschinensucherMarkt\Logik\Ablehnung;
 use MaschinensucherMarkt\Logik\Antwort;
 use MaschinensucherMarkt\Logik\Bestandsabgleich;
+use MaschinensucherMarkt\Logik\Dokumente;
 use MaschinensucherMarkt\Logik\Entscheidung;
 use MaschinensucherMarkt\Logik\Inseratdaten;
 use MaschinensucherMarkt\Logik\Suchdokument;
@@ -720,6 +721,25 @@ $p->gleich(Entscheidung::AENDERN, Entscheidung::treffen($lage(array(
 $p->gleich(Entscheidung::NICHTS, Entscheidung::treffen($lage(array(
     'inseratId' => 500, 'zustand' => 'aktiv', 'fingerabdruck' => 'abc', 'perApi' => false, 'aenderungVersuchen' => true)))['tat'],
     'auch freigegeben: ohne Aenderung wird nichts gesendet');
+
+$p->gruppe('Alte Inserate: ungueltige Dokumente');
+$docsAbgelehnt = Antwort::lesen(array('status' => 200, 'daten' => array('success' => false,
+    'errors' => array('docs' => array('Documents contain invalid filenames or file extensions. Allowed file extensions are "pdf".')))));
+$p->gleich(Antwort::ABGELEHNT, $docsAbgelehnt['art'], 'Ablehnung wegen Dokumenten ist eine Ablehnung');
+$p->gleich(true, Dokumente::betrifft($docsAbgelehnt), 'und wird als Dokumentenproblem erkannt');
+$p->gleich(true, Dokumente::betrifft(array('art' => 'abgelehnt', 'meldung' => 'docs: Documents contain invalid filenames', 'felder' => array())),
+    'auch nur anhand der Meldung');
+$p->gleich(false, Dokumente::betrifft(Antwort::lesen(array('status' => 200, 'daten' => array('success' => false,
+    'errors' => array('price' => array('Invalid price.')))))), 'eine andere Ablehnung nicht');
+$geteilt = Dokumente::aufteilen(array('listing' => array('docs' => array(
+    'tmp-1627985102-74369.pdf', 'Datenblatt alt.doc', 'tmp-1-2.PDF', '', 'tmp-3-4.pdf'))));
+$p->gleich(array('tmp-1627985102-74369.pdf', 'tmp-3-4.pdf'), $geteilt['behalten'], 'gueltige PDFs bleiben');
+$p->gleich(array('Datenblatt alt.doc', 'tmp-1-2.PDF'), $geteilt['weg'], 'ungueltige fallen weg');
+$acht = array();
+for ($i = 1; $i <= 8; $i++) { $acht[] = 'tmp-' . $i . '.pdf'; }
+$geteilt = Dokumente::aufteilen(array('listing' => array('docs' => $acht)));
+$p->gleich(7, count($geteilt['behalten']), 'hoechstens 7 Dokumente');
+$p->gleich(array(), Dokumente::aufteilen(array())['behalten'], 'ohne Dokumente: leere Liste');
 
 // --- Verkauft und verschickt ----------------------------------------------
 // Verkauft: Warenbestand 1, reserviert 1, netto 0 -> pausieren.
