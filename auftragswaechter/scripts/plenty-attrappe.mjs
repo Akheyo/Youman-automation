@@ -10,6 +10,20 @@ const auftraege = Array.from({ length: 620 }, (_, i) => ({
   statusId: STATUS[(i * 7) % STATUS.length],
   plentyId: MANDANTEN[i % 50 === 0 ? 4 : i % 4],
 }));
+const versendet = Array.from({ length: 300 }, (_, i) => ({
+  id: 5000 + i, typeId: 1, statusId: 7, plentyId: MANDANTEN[i % 4], wa: Date.now() - i * 3_600_000 * 2,
+}));
+const mitFeldern = ({ wa, ...a }) => ({
+  ...a,
+  referrerId: a.id % 3 ? 1 : 4.01,
+  properties: [{ typeId: 2, value: a.id % 5 ? '6' : '7' }, { typeId: 4, value: 'fullyPaid' }],
+  dates: [
+    { typeId: 2, date: '2026-01-01T08:00:00+01:00' },
+    { typeId: 3, date: '2026-01-01T09:00:00+01:00' },
+    ...(a.id % 3 ? [] : [{ typeId: 8, date: '2026-01-03T00:00:00+01:00' }]),
+    ...(wa ? [{ typeId: 5, date: new Date(wa).toISOString() }] : []),
+  ],
+});
 let drosseln = true;
 
 createServer((req, res) => {
@@ -46,8 +60,15 @@ createServer((req, res) => {
         : a,
     );
   }
+  if (u.pathname === '/rest/orders' && q.has('outgoingItemsBookedAtFrom')) {
+    const von = Date.parse(q.get('outgoingItemsBookedAtFrom'));
+    const bis = Date.parse(q.get('outgoingItemsBookedAtTo') ?? '2999-01-01');
+    return seite(versendet.filter((a) => a.wa >= von && a.wa <= bis), mitFeldern);
+  }
+  if (u.pathname === '/rest/orders/referrers') return sende(200, [{ id: 1, backendName: 'Beispiel-Shop' }, { id: 4.01, backendName: 'Beispiel-Marktplatz' }]);
+  if (u.pathname === '/rest/orders/shipping/presets') return sende(200, [{ id: 6, backendName: 'Beispiel-Paket' }, { id: 7, backendName: 'Beispiel-Spedition' }]);
   if (u.pathname === '/rest/orders')
-    return seite(auftraege.filter((a) => a.typeId === Number(q.get('orderType')) && a.statusId >= Number(q.get('statusFrom')) && a.statusId <= Number(q.get('statusTo'))));
+    return seite(auftraege.filter((a) => a.typeId === Number(q.get('orderType')) && a.statusId >= Number(q.get('statusFrom')) && a.statusId <= Number(q.get('statusTo'))), mitFeldern);
   if (u.pathname === '/rest/orders/statuses') return seite(STATUS.map((s) => ({ statusId: s, names: { de: `Beispielstatus ${s}` } })));
   const h = u.pathname.match(/^\/rest\/orders\/(\d+)\/status-history$/);
   if (h) return sende(200, [{ statusId: auftraege.find((a) => a.id === Number(h[1])).statusId, createdAt: '2026-01-02T08:00:00+01:00' }]);
