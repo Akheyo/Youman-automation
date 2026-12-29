@@ -29,11 +29,22 @@ der Tabelle vergleichen. Kleine Abweichungen entstehen, wenn sich Aufträge zwis
 Abfragen bewegen; dann "Neu abfragen". Unter "Prüfungen" steht, ob alles vollständig geladen
 wurde und welche Felder für die Regeln vorhanden sind.
 
-## Versand-Dashboard (in Vorbereitung)
+## Versand-Bildschirm
 
-`/versand/pruefung` zeigt nur lesend, welche Datumsfelder, Herkünfte und Versandprofile in Plenty
-gefüllt sind, dazu die Rohzahlen je Status. Kundendaten erscheinen dort nicht. Auf dieser Grundlage
-werden Berechnung und Bildschirm gebaut. Einstellungen: [config/versand.json](config/versand.json).
+`/versand` läuft auf dem Fernseher im Lager: eine Seite ohne Scrollen, aktualisiert sich alle 20 Sekunden.
+Alles Einstellbare steht in [config/versand.json](config/versand.json).
+
+| Anzeige | Woher |
+|---|---|
+| Pakete, Speditionen, Nicht gefunden, Gerade im Versand | Anzahl je Auftragsstatus (`kacheln`) |
+| Heute verschickt, Tempokurve | Status ab 7 mit Warenausgang (Datumstyp 5) an diesem Tag |
+| Üblich | Durchschnitt der letzten 4 gleichen Wochentage, ohne Feiertage |
+| Deadline | Zahlungseingang (Datumstyp 3) plus `werktageNachZahlung`, Feiertage NRW ausgenommen |
+| Marktplatz-Frist | Datumstyp 8, falls gefüllt. Stand 29.12.2026 war er bei eBay, Amazon und Kaufland leer, dann gilt die Regel darüber |
+| Als Nächstes packen | nur `statusPackliste`, also ohne "Nicht gefunden" |
+
+Aufträge ohne Zahlungseingang zählen in den Kacheln mit, haben aber keine Deadline.
+Bei Ausfall steht groß "Keine Verbindung zu Plenty seit HH:MM", alte Zahlen verschwinden.
 
 ## Entwicklung
 

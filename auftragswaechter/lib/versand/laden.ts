@@ -42,5 +42,9 @@ export async function ladeVerkauf(
     }
     if (s.isLastPage || s.entries.length === 0) break;
   }
+  // Verschiebt sich beim Blättern etwas, fehlen Aufträge. Lieber ein Fehler als eine zu kleine Zahl.
+  if (nachId.size + unpassend < gemeldet) {
+    throw new PlentyFehler(`/rest/orders: nur ${nachId.size + unpassend} von ${gemeldet} Aufträgen erhalten`);
+  }
   return { auftraege: [...nachId.values()], gemeldet, unpassend };
 }
