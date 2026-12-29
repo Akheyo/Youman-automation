@@ -1,6 +1,6 @@
 # Auftragswächter: Plan
 
-Stand: Schritt 1 von 3. Es gibt noch keinen App-Code und keine Verbindung zu Plenty.
+Stand: Schritt 2 von 3. Die Abfrage ist gebaut, aber noch nicht gegen das echte System gelaufen.
 Alle Schwellen stehen in [`config/regeln.json`](config/regeln.json).
 
 ## Abweichungen vom Auftrag
@@ -43,9 +43,9 @@ Geprüft gegen die offizielle OpenAPI-Beschreibung von Plenty, nicht gegen euer 
 
 ## Ablauf
 
-1. **Plan und Schwellen** (dieser Stand), dann Freigabe.
+1. **Plan und Schwellen:** freigegeben.
 2. **Abfrage und Rohzahlen:** eine Seite mit der Anzahl je Status, Mandant und
-   Auftragstyp zum Abgleich mit Plenty.
+   Auftragstyp zum Abgleich mit Plenty (dieser Stand).
 3. **Regeln und Oberfläche:** je Regel ein Test "schlägt an" und einer
    "schlägt nicht an", danach Dashboard, Passwortschutz und README.
 
