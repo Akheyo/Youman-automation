@@ -1,0 +1,224 @@
+{
+  "abruf": {
+    "intervallSekunden": 60,
+    "vollabgleichMinuten": 60,
+    "seitenGroesse": 250,
+    "maxVersucheBei429": 5,
+    "alsAusfallNachSekunden": 150,
+    "mandanten": [14443, 14616, 15933, 24971],
+    "statusBereiche": [
+      { "von": 3, "bis": 6.99 },
+      { "von": 7.1, "bis": 7.1 }
+    ],
+    "auftragstypen": [1, 7]
+  },
+  "arbeitszeit": {
+    "zeitzone": "Europe/Berlin",
+    "werktage": ["Mo", "Di", "Mi", "Do", "Fr"],
+    "feiertage": "NRW",
+    "zusaetzlichFrei": []
+  },
+  "zustaendige": [
+    { "name": "Stephanie", "bereich": "Zahlung" },
+    { "name": "Max", "bereich": "Angebote und Aufträge" },
+    { "name": "Ludger", "bereich": "Paketversand" },
+    { "name": "Etienne", "bereich": "Spedition" }
+  ],
+  "stufen": {
+    "kritisch": { "farbe": "rot", "rang": 1 },
+    "pruefen": { "farbe": "gelb", "rang": 2 }
+  },
+  "regeln": [
+    {
+      "id": "zahlung-3-offen",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Stephanie",
+      "stufe": "pruefen",
+      "status": [3],
+      "laengerAls": { "wert": 14, "einheit": "tage" },
+      "bedingung": "nicht-voll-bezahlt",
+      "satz": "Seit {dauer} ohne vollständigen Zahlungseingang."
+    },
+    {
+      "id": "zahlung-3.2-haengt",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Stephanie",
+      "stufe": "pruefen",
+      "status": [3.2],
+      "laengerAls": { "wert": 7, "einheit": "tage" },
+      "satz": "Steht seit {dauer} in Status 3.2."
+    },
+    {
+      "id": "zahlung-3.3-haengt",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Stephanie",
+      "stufe": "pruefen",
+      "status": [3.3],
+      "laengerAls": { "wert": 7, "einheit": "tage" },
+      "satz": "Steht seit {dauer} in Status 3.3."
+    },
+    {
+      "id": "zahlung-3.4-ueberbezahlt",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Stephanie",
+      "stufe": "pruefen",
+      "status": [3.4],
+      "satz": "Überbezahlt um {differenz}."
+    },
+    {
+      "id": "zahlung-3-bezahlt",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Stephanie",
+      "stufe": "kritisch",
+      "status": [3],
+      "bedingung": "voll-bezahlt",
+      "satz": "Voll bezahlt, aber noch in Status 3. Der Flow hat nicht weitergeschaltet."
+    },
+    {
+      "id": "angebot-ab-3",
+      "aktiv": true,
+      "gruppe": "Zahlung",
+      "zustaendig": "Max",
+      "stufe": "kritisch",
+      "status": { "ab": 3 },
+      "auftragstyp": 7,
+      "satz": "Angebot steht in Status {status}, gehört aber nicht in den Auftragsablauf."
+    },
+    {
+      "id": "system-4-5-haengt",
+      "aktiv": true,
+      "gruppe": "System",
+      "zustaendig": "Max",
+      "stufe": "kritisch",
+      "status": [4, 5],
+      "laengerAls": { "wert": 60, "einheit": "minuten" },
+      "satz": "Hängt seit {dauer} in Status {status}, sollte automatisch weiterlaufen."
+    },
+    {
+      "id": "versand-5.5-5.6-haengt",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Ludger",
+      "stufe": "pruefen",
+      "status": [5.5, 5.6],
+      "laengerAls": { "wert": 1, "einheit": "werktage" },
+      "satz": "Seit {dauer} in Status {status}."
+    },
+    {
+      "id": "versand-5.7-kommissionierung",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Ludger",
+      "stufe": "pruefen",
+      "status": [5.7],
+      "laengerAls": { "wert": 4, "einheit": "stunden" },
+      "satz": "Hängt seit {dauer} in der Kommissionierung."
+    },
+    {
+      "id": "versand-5.8-fehler",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Ludger",
+      "stufe": "kritisch",
+      "status": [5.8],
+      "satz": "Steht im Fehlerstatus 5.8."
+    },
+    {
+      "id": "versand-5.9-angezahlt",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Stephanie",
+      "stufe": "pruefen",
+      "status": [5.9],
+      "laengerAls": { "wert": 14, "einheit": "tage" },
+      "satz": "Seit {dauer} nur angezahlt."
+    },
+    {
+      "id": "versand-6-ohne-warenausgang",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Ludger",
+      "stufe": "kritisch",
+      "status": [6],
+      "laengerAls": { "wert": 1, "einheit": "werktage" },
+      "bedingung": "kein-warenausgang",
+      "satz": "Seit {dauer} in Status 6 ohne Warenausgang."
+    },
+    {
+      "id": "spedition-6.2-nicht-angemeldet",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Etienne",
+      "stufe": "pruefen",
+      "status": [6.2],
+      "laengerAls": { "wert": 2, "einheit": "werktage" },
+      "satz": "Seit {dauer} nicht bei der Spedition angemeldet."
+    },
+    {
+      "id": "spedition-6.3-nicht-abgeholt",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Etienne",
+      "stufe": "pruefen",
+      "status": [6.3],
+      "laengerAls": { "wert": 5, "einheit": "werktage" },
+      "satz": "Seit {dauer} angemeldet, aber nicht abgeholt."
+    },
+    {
+      "id": "versand-6.5-haengt",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Ludger",
+      "stufe": "pruefen",
+      "status": [6.5],
+      "laengerAls": { "wert": 2, "einheit": "werktage" },
+      "satz": "Seit {dauer} in Status 6.5."
+    },
+    {
+      "id": "versand-7.1-unbezahlt",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Stephanie",
+      "stufe": "kritisch",
+      "status": [7.1],
+      "satz": "Warenausgang gebucht, aber nicht bezahlt. Offen: {offen}."
+    },
+    {
+      "id": "daten-kein-bestand",
+      "aktiv": true,
+      "gruppe": "Daten",
+      "zustaendig": "Max",
+      "stufe": "kritisch",
+      "status": { "ab": 3, "unter": 7 },
+      "bedingung": "bezahlt-ohne-bestand",
+      "bestandsart": "physisch",
+      "satz": "Bezahlt, aber kein Bestand für: {positionen}."
+    },
+    {
+      "id": "daten-kein-versandprofil",
+      "aktiv": true,
+      "gruppe": "Daten",
+      "zustaendig": "Max",
+      "stufe": "pruefen",
+      "status": { "ab": 3, "unter": 7 },
+      "bedingung": "bezahlt-ohne-versandprofil-oder-gewicht",
+      "satz": "Bezahlt, aber ohne {fehlend}."
+    },
+    {
+      "id": "daten-versandfrist",
+      "aktiv": true,
+      "gruppe": "Daten",
+      "zustaendig": "Ludger",
+      "stufe": "kritisch",
+      "status": { "ab": 3, "unter": 7 },
+      "bedingung": "marktplatz-versandfrist",
+      "wenigerAlsStundenBisFrist": 24,
+      "satz": "Versandfrist des Marktplatzes: {frist}."
+    }
+  ]
+}

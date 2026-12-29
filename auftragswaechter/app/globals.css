@@ -1,0 +1,23 @@
+:root { --navy: #122a63; --blue: #1b48a6; --text: #0f172a; --muted: #5b6472; --bg: #f5f7fb; --linie: #cbd5e1; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 18px/1.5 'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { color: var(--navy); font-size: 36px; line-height: 1.2; margin: 0 0 8px; }
+h2 { color: var(--navy); font-size: 24px; margin: 40px 0 12px; }
+a { color: var(--blue); }
+.breit { overflow-x: auto; background: #fff; border: 1px solid var(--linie); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+thead th { color: var(--muted); font-size: 16px; }
+tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
+.z { text-align: right; font-variant-numeric: tabular-nums; }
+.marke { margin-left: 10px; padding: 2px 8px; border-radius: 4px; background: #e2e8f0; font-size: 14px; }
+.pruefungen { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--linie); border-radius: 8px; }
+.pruefungen li { display: flex; gap: 14px; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; }
+.pruefungen li:last-child { border-bottom: 0; }
+.stand { flex: 0 0 72px; text-align: center; border-radius: 4px; font-size: 14px; font-weight: 700; padding: 2px 0; }
+.ok { background: #e7f6ec; color: #166534; }
+.achtung { background: #fef3c7; color: #92400e; }
+.fehler { background: #fdecea; color: #b42318; }
+.ausfall { background: #b42318; color: #fff; border-radius: 8px; padding: 32px; font-size: 22px; }
+.ausfall h1 { color: #fff; }

@@ -1,0 +1,30 @@
+{
+  "name": "komplett-konzept-auftragswaechter",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Auftragswächter: zeigt auffällige PlentyONE-Aufträge, nur lesend.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "next dev -p 3002",
+    "build": "next build",
+    "start": "next start -p 3002",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "plenty-attrappe": "node scripts/plenty-attrappe.mjs"
+  },
+  "dependencies": {
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
+    "typescript": "^5.6.2",
+    "vitest": "^2.1.2"
+  }
+}
