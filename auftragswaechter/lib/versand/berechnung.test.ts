@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import konfig from '@/config/versand.json';
 import type { Auftrag } from '../plenty/auftraege';
-import { ausgaenge, berechne, deadline, tempo, tempoSatz, vergleichstage, versandart, type Ausgang } from './berechnung';
+import { ausgaenge, berechne, deadline, tempo, tempoSatz, vergleichstage, istAlt, type Ausgang } from './berechnung';
 import { feiertageNRW, istWerktag, plusWerktage } from './kalender';
 
 const auftrag = (o: Partial<Auftrag> & { bezahlt?: string; versandBis?: string; raus?: string } = {}): Auftrag => ({
@@ -89,26 +89,26 @@ it('verschickt heißt ab Status 7 mit Warenausgang, nur eigene Mandanten', () =>
   expect(ausgaenge(l, konfig)).toEqual([{ tag: '2026-12-29', minute: 615, deadline: null }]);
 });
 
-it('erkennt Paket, Spedition und Abholung am Versandprofil', () => {
-  expect(versandart('Paket bis 5kg 7,90 € (Z)', 6, konfig)).toBe('Paket');
-  expect(versandart('DHL Express (Z)', 6, konfig)).toBe('Paket');
-  expect(versandart('Spedition 219 + 219 (Z)', 5.6, konfig)).toBe('Spedition');
-  expect(versandart('Fremdspedition (Z)', 5.6, konfig)).toBe('Spedition');
-  expect(versandart('Selbstabholung/Nach Absprache (Z)', 5.6, konfig)).toBe('Abholung');
+it('lässt alte Aufträge weg, nach Zahlung und sonst nach Anlage', () => {
+  const alt = (a: Auftrag) => istAlt(a, '2026-11-29', konfig.zeitzone);
+  expect(alt(auftrag({ bezahlt: '2026-11-28T12:00:00+01:00' }))).toBe(true);
+  expect(alt(auftrag({ bezahlt: '2026-11-29T00:00:00+01:00' }))).toBe(false);
+  expect(alt(auftrag({ dates: [{ typeId: 2, date: '2026-06-01T08:00:00+02:00' }] }))).toBe(true);
+  expect(alt(auftrag({ dates: [{ typeId: 2, date: '2026-06-01T08:00:00+02:00' }, { typeId: 3, date: '2026-12-20T08:00:00+01:00' }] }))).toBe(false);
+  expect(alt(auftrag())).toBe(false);
 });
 
 it('berechnet den ganzen Bildschirm', () => {
   const b = (id: number, statusId: number, tag: string) => auftrag({ id, statusId, bezahlt: `${tag}T12:00:00+01:00` });
-  const offen = [b(1, 5.5, '2026-12-28'), b(2, 5.6, '2026-12-21'), b(3, 5.8, '2026-12-01'), b(4, 6, '2026-12-29'), auftrag({ id: 5, statusId: 5.6 }), b(6, 5.9, '2026-12-01')];
+  const offen = [b(1, 5.5, '2026-12-28'), b(2, 5.6, '2026-12-21'), b(3, 5.8, '2026-12-01'), b(4, 6, '2026-12-29'), auftrag({ id: 5, statusId: 5.6 }), b(6, 5.9, '2026-12-01'), b(7, 5.5, '2026-07-30')];
   const raus: Ausgang[] = [
     { tag: '2026-12-29', minute: 500, deadline: '2026-12-29' }, { tag: '2026-12-29', minute: 510, deadline: '2026-12-30' },
     { tag: '2026-12-28', minute: 900, deadline: null }, { tag: '2026-12-22', minute: 500, deadline: null }, { tag: '2026-12-22', minute: 900, deadline: null },
   ];
-  const r = berechne(offen, raus, { herkunft: new Map(), profil: new Map() }, new Date('2026-12-29T12:00:00+01:00'), konfig);
+  const r = berechne(offen, raus, new Date('2026-12-29T12:00:00+01:00'), konfig);
   expect(r.offen).toEqual({ gesamt: 5, pakete: 1, speditionen: 2, nichtGefunden: 1, imVersand: 1 });
   expect(r.verschicktHeute).toBe(2);
   expect(r.deadlineHeute).toEqual({ gesamt: 2, verschickt: 1 });
   expect(r.ueberfaellig).toEqual({ anzahl: 2, aeltesterTage: 27 });
   expect(r.woche).toEqual({ diese: 3, vorige: 1 });
-  expect(r.packliste.map((p) => [p.id, p.lage])).toEqual([[2, 'ueberfaellig'], [1, 'heute']]);
 });

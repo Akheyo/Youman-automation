@@ -7,7 +7,7 @@
     "nichtGefunden": [5.8],
     "imVersand": [5.7, 6]
   },
-  "statusPackliste": [5.5, 5.6, 5.7],
+  "ignoriereAelterAlsTage": 30,
   "statusVerschicktAb": 7,
   "deadline": {
     "werktageNachZahlung": 1,
@@ -15,12 +15,6 @@
     "zusaetzlichFrei": []
   },
   "tempo": { "von": "07:30", "bis": "16:00", "vergleichstage": 4 },
-  "versandart": {
-    "abholung": ["selbstabholung"],
-    "paket": ["paket", "dhl", "fedex", "ups", "gls", "dpd", "hermes"]
-  },
-  "herkunft": { "0": "Manuell", "1": "Shop", "2": "eBay", "4": "Amazon", "102": "Kaufland" },
-  "zeilenPackliste": 8,
   "zeitzone": "Europe/Berlin",
   "seitenGroesse": 250,
   "maxVersucheBei429": 5

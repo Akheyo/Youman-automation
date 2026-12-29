@@ -12,7 +12,6 @@ interface Vorrat {
   heute: string;
   bis: number;
   frueher: Ausgang[];
-  namen: { herkunft: Map<string, string>; profil: Map<string, string> };
 }
 
 // Bleibt nur im Speicher dieser Server-Instanz. Fehlt es, wird neu geladen.
@@ -21,21 +20,15 @@ let vorrat: Vorrat | null = null;
 let laufend: Promise<VersandDaten> | null = null;
 let letzte: { um: number; daten: VersandDaten } | null = null;
 
-/** Was sich tagsüber nicht ändert: frühere Tage und Namen. Höchstens einmal pro Stunde. */
+/** Frühere Tage ändern sich kaum. Höchstens einmal pro Stunde. */
 async function holeVorrat(c: PlentyClient, heute: string): Promise<Vorrat> {
   if (vorrat && vorrat.heute === heute && Date.now() < vorrat.bis) return vorrat;
   const ab = plusTage(heute, -7 * (k.tempo.vergleichstage + 3));
   const alt = await ladeVerkauf(c, { outgoingItemsBookedAtFrom: tagesbeginn(ab, k.zeitzone) }, konfig.seitenGroesse);
-  const herkunft = await c.get<any[]>('/rest/orders/referrers');
-  const profil = await c.get<any[]>('/rest/orders/shipping/presets');
   vorrat = {
     heute,
     bis: Date.now() + STUNDE,
     frueher: ausgaenge(alt.auftraege, k).filter((a) => a.tag < heute),
-    namen: {
-      herkunft: new Map(herkunft.map((r) => [String(Number(r.id)), String(r.backendName || r.name)])),
-      profil: new Map(profil.map((p) => [String(p.id), String(p.backendName)])),
-    },
   };
   return vorrat;
 }
@@ -51,7 +44,7 @@ async function lade(): Promise<VersandDaten> {
     ladeVerkauf(client, { outgoingItemsBookedAtFrom: tagesbeginn(heute, k.zeitzone) }, konfig.seitenGroesse),
   ]);
   const heutige = ausgaenge(raus.auftraege, k).filter((a) => a.tag === heute);
-  return berechne(offen.auftraege, [...v.frueher, ...heutige], v.namen, new Date(), k);
+  return berechne(offen.auftraege, [...v.frueher, ...heutige], new Date(), k);
 }
 
 /** Mehrere Bildschirme teilen sich einen Abruf. Fehler werden nie zwischengespeichert. */

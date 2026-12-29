@@ -1,17 +1,15 @@
 import type { Auftrag } from '../plenty/auftraege';
-import { DATUM, datum, EIGENSCHAFT, eigenschaft, minuten, tag } from './felder';
+import { DATUM, datum, minuten, tag } from './felder';
 import { istWerktag, plusTage, plusWerktage, tageZwischen, wochentag } from './kalender';
 
 export interface VersandKonfig {
   mandanten: number[];
   kacheln: { pakete: number[]; speditionen: number[]; nichtGefunden: number[]; imVersand: number[] };
-  statusPackliste: number[];
+  /** Offene Aufträge, deren Zahlung (sonst Anlage) länger her ist, zählen nirgends mit. */
+  ignoriereAelterAlsTage: number;
   statusVerschicktAb: number;
   deadline: { werktageNachZahlung: number; marktplaetze: number[]; zusaetzlichFrei: string[] };
   tempo: { von: string; bis: string; vergleichstage: number };
-  versandart: { abholung: string[]; paket: string[] };
-  herkunft: Record<string, string>;
-  zeilenPackliste: number;
   zeitzone: string;
 }
 
@@ -35,8 +33,6 @@ export interface Tempo {
   ueblichJetzt: number | null;
 }
 
-export type Versandart = 'Paket' | 'Spedition' | 'Abholung';
-
 export interface VersandDaten {
   stand: string;
   offen: { gesamt: number; pakete: number; speditionen: number; nichtGefunden: number; imVersand: number };
@@ -45,7 +41,6 @@ export interface VersandDaten {
   ueberfaellig: { anzahl: number; aeltesterTage: number };
   tempo: Tempo;
   woche: { diese: number; vorige: number };
-  packliste: Array<{ id: number; herkunft: string; art: Versandart; deadline: string; lage: 'ueberfaellig' | 'heute' | 'spaeter' }>;
 }
 
 const hauptherkunft = (a: Auftrag) => Math.floor(Number(a.referrerId));
@@ -58,11 +53,10 @@ export function deadline(a: Auftrag, k: Pick<VersandKonfig, 'deadline' | 'zeitzo
   return bezahlt ? plusWerktage(tag(bezahlt, k.zeitzone), k.deadline.werktageNachZahlung, k.deadline.zusaetzlichFrei) : null;
 }
 
-export function versandart(profil: string, statusId: number, k: Pick<VersandKonfig, 'versandart' | 'kacheln'>): Versandart {
-  const name = profil.toLowerCase();
-  if (k.versandart.abholung.some((w) => name.includes(w))) return 'Abholung';
-  if (k.kacheln.pakete.includes(statusId) || k.versandart.paket.some((w) => new RegExp(`\\b${w}`).test(name))) return 'Paket';
-  return 'Spedition';
+/** Ohne jedes Datum gilt ein Auftrag als aktuell: lieber einen zu viel zeigen als einen verschweigen. */
+export function istAlt(a: Auftrag, grenze: string, zeitzone: string): boolean {
+  const seit = datum(a, DATUM.bezahlt) ?? datum(a, DATUM.erstellt);
+  return seit !== null && tag(seit, zeitzone) < grenze;
 }
 
 /** Warenausgänge der eigenen Mandanten. Verschickt = Status 7 oder höher mit Warenausgangsdatum. */
@@ -119,7 +113,6 @@ export function tempoSatz(unterschied: number | null): string {
 export function berechne(
   offeneRoh: Auftrag[],
   alleAusgaenge: Ausgang[],
-  namen: { herkunft: Map<string, string>; profil: Map<string, string> },
   jetztZeit: Date,
   k: VersandKonfig,
 ): VersandDaten {
@@ -127,7 +120,10 @@ export function berechne(
   const jetzt = minuten(jetztZeit, k.zeitzone);
   const { kacheln } = k;
   const statusOffen = Object.values(kacheln).flat();
-  const offen = offeneRoh.filter((a) => k.mandanten.includes(a.plentyId) && statusOffen.includes(a.statusId));
+  const grenze = plusTage(heute, -k.ignoriereAelterAlsTage);
+  const offen = offeneRoh.filter(
+    (a) => k.mandanten.includes(a.plentyId) && statusOffen.includes(a.statusId) && !istAlt(a, grenze, k.zeitzone),
+  );
   const zahl = (status: number[]) => offen.filter((a) => status.includes(a.statusId)).length;
 
   const mitFrist = offen
@@ -164,15 +160,5 @@ export function berechne(
         (a) => a.tag >= vorigerMontag && (a.tag < vorigeBis || (a.tag === vorigeBis && a.minute <= jetzt)),
       ).length,
     },
-    packliste: mitFrist
-      .filter((x) => k.statusPackliste.includes(x.a.statusId))
-      .slice(0, k.zeilenPackliste)
-      .map(({ a, d }) => ({
-        id: a.id,
-        herkunft: k.herkunft[String(hauptherkunft(a))] ?? namen.herkunft.get(String(Number(a.referrerId))) ?? 'Unbekannt',
-        art: versandart(namen.profil.get(eigenschaft(a, EIGENSCHAFT.versandprofil) ?? '') ?? '', a.statusId, k),
-        deadline: d,
-        lage: d < heute ? ('ueberfaellig' as const) : d === heute ? ('heute' as const) : ('spaeter' as const),
-      })),
   };
 }
