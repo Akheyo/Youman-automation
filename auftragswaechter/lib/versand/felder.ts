@@ -1,18 +1,11 @@
 import type { Auftrag } from '../plenty/auftraege';
 
 /** Datumstypen am Auftrag laut Plenty. "abgeschlossen" trägt am echten System den Zeitpunkt des Warenausgangs. */
-export const DATUM = { bezahlt: 3, warenausgang: 5, versandBis: 8 } as const;
-
-export const EIGENSCHAFT = { versandprofil: 2 } as const;
+export const DATUM = { erstellt: 2, bezahlt: 3, warenausgang: 5, versandBis: 8 } as const;
 
 export function datum(a: Auftrag, typ: number): string | null {
   const e = Array.isArray(a.dates) ? (a.dates as any[]).find((d) => Number(d.typeId) === typ) : null;
   return typeof e?.date === 'string' && !Number.isNaN(Date.parse(e.date)) ? e.date : null;
-}
-
-export function eigenschaft(a: Auftrag, typ: number): string | null {
-  const e = Array.isArray(a.properties) ? (a.properties as any[]).find((p) => Number(p.typeId) === typ) : null;
-  return e?.value == null || e.value === '' ? null : String(e.value);
 }
 
 /** Kalendertag JJJJ-MM-TT in der angegebenen Zeitzone. */

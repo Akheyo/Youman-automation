@@ -1,8 +1,8 @@
 import type { Punkt, Tempo } from '@/lib/versand/berechnung';
 import s from './versand.module.css';
 
-const B = 1120;
-const H = 560;
+const B = 1500;
+const H = 520;
 const RAND = { links: 62, rechts: 130, oben: 24, unten: 46 };
 const uhr = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 

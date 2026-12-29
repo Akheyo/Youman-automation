@@ -41,10 +41,11 @@ Alles Einstellbare steht in [config/versand.json](config/versand.json).
 | Üblich | Durchschnitt der letzten 4 gleichen Wochentage, ohne Feiertage |
 | Deadline | Zahlungseingang (Datumstyp 3) plus `werktageNachZahlung`, Feiertage NRW ausgenommen |
 | Marktplatz-Frist | Datumstyp 8, falls gefüllt. Stand 29.12.2026 war er bei eBay, Amazon und Kaufland leer, dann gilt die Regel darüber |
-| Als Nächstes packen | nur `statusPackliste`, also ohne "Nicht gefunden" |
+| Alte Aufträge | Zahlung (sonst Anlage) älter als `ignoriereAelterAlsTage`: zählen nirgends mit |
 
 Aufträge ohne Zahlungseingang zählen in den Kacheln mit, haben aber keine Deadline.
 Bei Ausfall steht groß "Keine Verbindung zu Plenty seit HH:MM", alte Zahlen verschwinden.
+Nach einer Veröffentlichung lädt sich der Bildschirm selbst neu.
 
 ## Entwicklung
 

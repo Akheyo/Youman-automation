@@ -10,7 +10,6 @@ const ZEITLIMIT_MS = 55_000;
 
 const zahl = (n: number) => n.toLocaleString('de-DE');
 const tage = (n: number) => `${zahl(n)} ${n === 1 ? 'Tag' : 'Tage'}`;
-const kurz = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
 
 function Kachel({ titel, wert, art, children }: { titel: string; wert: number; art?: string; children?: ReactNode }) {
   return (
@@ -30,6 +29,7 @@ export function Bildschirm({ intervallMs, zeitzone }: { intervallMs: number; zei
     let aktiv = true;
     let uhr: ReturnType<typeof setTimeout>;
     let zuletztGut: Date | null = null;
+    let version: string | null = null;
     async function hole() {
       const start = Date.now();
       try {
@@ -37,6 +37,9 @@ export function Bildschirm({ intervallMs, zeitzone }: { intervallMs: number; zei
         const d = await res.json().catch(() => null);
         if (!res.ok || !d?.stand) throw new Error(d?.fehler ?? `Server antwortet mit HTTP ${res.status}`);
         if (!aktiv) return;
+        // Nach einer Veröffentlichung holt sich der Fernseher die neue Fassung selbst.
+        version ??= d.version;
+        if (version !== d.version) return window.location.reload();
         zuletztGut = new Date(d.stand);
         setDaten(d);
         setAusfall(null);
@@ -99,37 +102,12 @@ export function Bildschirm({ intervallMs, zeitzone }: { intervallMs: number; zei
       </section>
 
       <div className={s.rechts}>
-        <div className={s.paar}>
-          <Kachel titel="Überfällig" wert={u.anzahl} art={u.anzahl ? s.rot : undefined}>
-            {u.anzahl ? `ältester seit ${tage(u.aeltesterTage)}` : 'nichts liegt'}
-          </Kachel>
-          <Kachel titel="Muss heute raus" wert={d.gesamt} art={d.gesamt > d.verschickt ? s.gelb : undefined}>
-            davon {zahl(d.verschickt)} verschickt
-          </Kachel>
-        </div>
-        <section className={s.liste}>
-          <h2>Als Nächstes packen</h2>
-          {daten.packliste.length === 0 ? (
-            <p>Alles gepackt.</p>
-          ) : (
-            <table>
-              <tbody>
-                {daten.packliste.map((z) => (
-                  <tr key={z.id}>
-                    <th scope="row">{z.id}</th>
-                    <td>{z.herkunft}</td>
-                    <td>{z.art}</td>
-                    <td>
-                      <span className={z.lage === 'ueberfaellig' ? s.rot : z.lage === 'heute' ? s.gelb : undefined}>
-                        {z.lage === 'heute' ? 'heute' : kurz(z.deadline)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
+        <Kachel titel="Überfällig" wert={u.anzahl} art={u.anzahl ? s.rot : undefined}>
+          {u.anzahl ? `ältester seit ${tage(u.aeltesterTage)}` : 'nichts liegt'}
+        </Kachel>
+        <Kachel titel="Muss heute raus" wert={d.gesamt} art={d.gesamt > d.verschickt ? s.gelb : undefined}>
+          davon {zahl(d.verschickt)} verschickt
+        </Kachel>
       </div>
     </div>
   );

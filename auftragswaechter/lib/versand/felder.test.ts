@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datum, eigenschaft, tag, tagesbeginn } from './felder';
+import { datum, tag, tagesbeginn } from './felder';
 import { ladeVerkauf } from './laden';
 
 const B = 'Europe/Berlin';
@@ -10,7 +10,6 @@ describe('Felder', () => {
     expect(datum(a, 3)).toBe('2026-12-28T23:30:00+00:00');
     expect(datum(a, 8)).toBeNull();
     expect(datum({ ...a, dates: undefined }, 3)).toBeNull();
-    expect(eigenschaft(a, 2)).toBe('6');
   });
   it('rechnet Tage in deutscher Zeit', () => {
     expect(tag('2026-12-28T23:30:00Z', B)).toBe('2026-12-29');

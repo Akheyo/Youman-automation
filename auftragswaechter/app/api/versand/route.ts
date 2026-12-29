@@ -8,7 +8,7 @@ export const maxDuration = 60;
 export async function GET() {
   const headers = { 'Cache-Control': 'no-store' };
   try {
-    return NextResponse.json(await versandDaten(), { headers });
+    return NextResponse.json({ ...(await versandDaten()), version: process.env.VERCEL_GIT_COMMIT_SHA ?? '' }, { headers });
   } catch (e) {
     if (!(e instanceof PlentyFehler)) console.error(e);
     const fehler = e instanceof PlentyFehler ? e.message : 'Unerwarteter Fehler im Server';
