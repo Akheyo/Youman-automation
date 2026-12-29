@@ -1,0 +1,7 @@
+{
+  "mandanten": [14443, 14616, 15933, 24971],
+  "statusOffen": [5.5, 5.6, 5.7, 5.8, 6],
+  "zeitzone": "Europe/Berlin",
+  "seitenGroesse": 250,
+  "maxVersucheBei429": 5
+}

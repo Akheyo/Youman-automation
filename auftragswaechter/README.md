@@ -29,6 +29,12 @@ der Tabelle vergleichen. Kleine Abweichungen entstehen, wenn sich Aufträge zwis
 Abfragen bewegen; dann "Neu abfragen". Unter "Prüfungen" steht, ob alles vollständig geladen
 wurde und welche Felder für die Regeln vorhanden sind.
 
+## Versand-Dashboard (in Vorbereitung)
+
+`/versand/pruefung` zeigt nur lesend, welche Datumsfelder, Herkünfte und Versandprofile in Plenty
+gefüllt sind, dazu die Rohzahlen je Status. Kundendaten erscheinen dort nicht. Auf dieser Grundlage
+werden Berechnung und Bildschirm gebaut. Einstellungen: [config/versand.json](config/versand.json).
+
 ## Entwicklung
 
 `npm install`, `.env.example` nach `.env.local` kopieren, `npm run dev` (Port 3002).
