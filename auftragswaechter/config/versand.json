@@ -1,6 +1,26 @@
 {
   "mandanten": [14443, 14616, 15933, 24971],
-  "statusOffen": [5.5, 5.6, 5.7, 5.8, 6],
+  "aktualisierungSekunden": 20,
+  "kacheln": {
+    "pakete": [5.5],
+    "speditionen": [5.6],
+    "nichtGefunden": [5.8],
+    "imVersand": [5.7, 6]
+  },
+  "statusPackliste": [5.5, 5.6, 5.7],
+  "statusVerschicktAb": 7,
+  "deadline": {
+    "werktageNachZahlung": 1,
+    "marktplaetze": [2, 4, 102],
+    "zusaetzlichFrei": []
+  },
+  "tempo": { "von": "07:30", "bis": "16:00", "vergleichstage": 4 },
+  "versandart": {
+    "abholung": ["selbstabholung"],
+    "paket": ["paket", "dhl", "fedex", "ups", "gls", "dpd", "hermes"]
+  },
+  "herkunft": { "0": "Manuell", "1": "Shop", "2": "eBay", "4": "Amazon", "102": "Kaufland" },
+  "zeilenPackliste": 8,
   "zeitzone": "Europe/Berlin",
   "seitenGroesse": 250,
   "maxVersucheBei429": 5

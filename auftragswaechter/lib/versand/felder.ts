@@ -1,33 +1,13 @@
 import type { Auftrag } from '../plenty/auftraege';
 
-/** Datumstypen am Auftrag laut OpenAPI-Beschreibung von Plenty. */
-export const DATUMSTYPEN: Record<number, string> = {
-  1: 'Gelöscht am',
-  2: 'Erstellt am',
-  3: 'Bezahlt am',
-  4: 'Letzte Änderung',
-  5: 'Abgeschlossen am',
-  6: 'Retourendatum',
-  7: 'Zahlungsziel',
-  8: 'Voraussichtliches Versanddatum',
-  9: 'Startdatum',
-  10: 'Enddatum',
-  11: 'Voraussichtliches Lieferdatum',
-  12: 'Übertragung an den Marktplatz',
-  16: 'Kaufdatum',
-  17: 'Fertigstellung',
-};
+/** Datumstypen am Auftrag laut Plenty. "abgeschlossen" trägt am echten System den Zeitpunkt des Warenausgangs. */
+export const DATUM = { bezahlt: 3, warenausgang: 5, versandBis: 8 } as const;
 
-export const EIGENSCHAFT = { versandprofil: 2, zahlungsstatus: 4 } as const;
+export const EIGENSCHAFT = { versandprofil: 2 } as const;
 
 export function datum(a: Auftrag, typ: number): string | null {
   const e = Array.isArray(a.dates) ? (a.dates as any[]).find((d) => Number(d.typeId) === typ) : null;
   return typeof e?.date === 'string' && !Number.isNaN(Date.parse(e.date)) ? e.date : null;
-}
-
-export function datumstypen(a: Auftrag): number[] {
-  const typen = Array.isArray(a.dates) ? (a.dates as any[]).map((d) => Number(d.typeId)) : [];
-  return [...new Set(typen)].filter((t) => datum(a, t));
 }
 
 export function eigenschaft(a: Auftrag, typ: number): string | null {
@@ -47,4 +27,13 @@ export function tagesbeginn(tagText: string, zeitzone: string): string {
     .formatToParts(new Date(`${tagText}T00:00:00Z`).getTime() - 2 * 3_600_000)
     .find((p) => p.type === 'timeZoneName')!.value;
   return `${tagText}T00:00:00${teil === 'GMT' ? '+00:00' : teil.slice(3)}`;
+}
+
+/** Minuten seit Mitternacht in der Zeitzone. */
+export function minuten(zeit: string | number | Date, zeitzone: string): number {
+  const [h, m] = new Intl.DateTimeFormat('de-DE', { timeZone: zeitzone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .format(new Date(zeit))
+    .split(':')
+    .map(Number);
+  return h * 60 + m;
 }
