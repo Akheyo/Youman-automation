@@ -1,10 +1,12 @@
 {
   "abruf": {
     "intervallSekunden": 60,
-    "vollabgleichMinuten": 60,
+    "alsAusfallNachSekunden": 150,
     "seitenGroesse": 250,
     "maxVersucheBei429": 5,
-    "alsAusfallNachSekunden": 150,
+    "maxHistorieProAbruf": 100,
+    "maxBestaendeProAbruf": 40,
+    "bestandGueltigMinuten": 15,
     "mandanten": [14443, 14616, 15933, 24971],
     "statusBereiche": [
       { "von": 3, "bis": 6.99 },
@@ -28,9 +30,12 @@
     "kritisch": { "farbe": "rot", "rang": 1 },
     "pruefen": { "farbe": "gelb", "rang": 2 }
   },
+  "auftragLink": "https://plentymarkets-cloud-de.com/14443?uiAction=ORDER_DETAIL&orderId={id}",
+  "marktplaetze": ["ebay", "amazon", "kaufland", "otto", "real.de", "hood", "manomano", "check24"],
   "regeln": [
     {
       "id": "zahlung-3-offen",
+      "titel": "Zahlung überfällig",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Stephanie",
@@ -42,6 +47,7 @@
     },
     {
       "id": "zahlung-3.2-haengt",
+      "titel": "Hängt in Status 3.2",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Stephanie",
@@ -52,6 +58,7 @@
     },
     {
       "id": "zahlung-3.3-haengt",
+      "titel": "Drohung rechtliche Schritte, nichts passiert",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Stephanie",
@@ -62,6 +69,7 @@
     },
     {
       "id": "zahlung-3.4-ueberbezahlt",
+      "titel": "Überbezahlt",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Stephanie",
@@ -71,6 +79,7 @@
     },
     {
       "id": "zahlung-3-bezahlt",
+      "titel": "Bezahlt, aber nicht weitergeschaltet",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Stephanie",
@@ -81,6 +90,7 @@
     },
     {
       "id": "angebot-ab-3",
+      "titel": "Angebot im Auftragsablauf",
       "aktiv": true,
       "gruppe": "Zahlung",
       "zustaendig": "Max",
@@ -91,6 +101,7 @@
     },
     {
       "id": "system-4-5-haengt",
+      "titel": "Automatik hängt",
       "aktiv": true,
       "gruppe": "System",
       "zustaendig": "Max",
@@ -100,17 +111,30 @@
       "satz": "Hängt seit {dauer} in Status {status}, sollte automatisch weiterlaufen."
     },
     {
-      "id": "versand-5.5-5.6-haengt",
+      "id": "versand-5.5-haengt",
+      "titel": "Paket liegt zu lange",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Ludger",
       "stufe": "pruefen",
-      "status": [5.5, 5.6],
+      "status": [5.5],
+      "laengerAls": { "wert": 1, "einheit": "werktage" },
+      "satz": "Seit {dauer} in Status {status}."
+    },
+    {
+      "id": "versand-5.6-haengt",
+      "titel": "Spedition oder Abholung liegt zu lange",
+      "aktiv": true,
+      "gruppe": "Versand",
+      "zustaendig": "Etienne",
+      "stufe": "pruefen",
+      "status": [5.6],
       "laengerAls": { "wert": 1, "einheit": "werktage" },
       "satz": "Seit {dauer} in Status {status}."
     },
     {
       "id": "versand-5.7-kommissionierung",
+      "titel": "Hängt in der Kommissionierung",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Ludger",
@@ -121,6 +145,7 @@
     },
     {
       "id": "versand-5.8-fehler",
+      "titel": "Fehler in der Kommissionierung",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Ludger",
@@ -130,6 +155,7 @@
     },
     {
       "id": "versand-5.9-angezahlt",
+      "titel": "Nur angezahlt",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Stephanie",
@@ -140,17 +166,18 @@
     },
     {
       "id": "versand-6-ohne-warenausgang",
+      "titel": "Im Versand ohne Warenausgang",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Ludger",
       "stufe": "kritisch",
       "status": [6],
       "laengerAls": { "wert": 1, "einheit": "werktage" },
-      "bedingung": "kein-warenausgang",
       "satz": "Seit {dauer} in Status 6 ohne Warenausgang."
     },
     {
       "id": "spedition-6.2-nicht-angemeldet",
+      "titel": "Spedition nicht angemeldet",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Etienne",
@@ -161,6 +188,7 @@
     },
     {
       "id": "spedition-6.3-nicht-abgeholt",
+      "titel": "Spedition hat nicht abgeholt",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Etienne",
@@ -171,6 +199,7 @@
     },
     {
       "id": "versand-6.5-haengt",
+      "titel": "Paketdienst hängt",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Ludger",
@@ -181,6 +210,7 @@
     },
     {
       "id": "versand-7.1-unbezahlt",
+      "titel": "Verschickt, aber nicht bezahlt",
       "aktiv": true,
       "gruppe": "Versand",
       "zustaendig": "Stephanie",
@@ -190,17 +220,18 @@
     },
     {
       "id": "daten-kein-bestand",
+      "titel": "Bezahlt, aber kein Bestand",
       "aktiv": true,
       "gruppe": "Daten",
       "zustaendig": "Max",
       "stufe": "kritisch",
       "status": { "ab": 3, "unter": 7 },
       "bedingung": "bezahlt-ohne-bestand",
-      "bestandsart": "physisch",
       "satz": "Bezahlt, aber kein Bestand für: {positionen}."
     },
     {
       "id": "daten-kein-versandprofil",
+      "titel": "Versandprofil oder Gewicht fehlt",
       "aktiv": true,
       "gruppe": "Daten",
       "zustaendig": "Max",
@@ -211,6 +242,7 @@
     },
     {
       "id": "daten-versandfrist",
+      "titel": "Versandfrist läuft ab",
       "aktiv": true,
       "gruppe": "Daten",
       "zustaendig": "Ludger",

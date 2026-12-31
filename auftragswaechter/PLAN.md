@@ -1,6 +1,6 @@
 # Auftragswächter: Plan
 
-Stand: Schritt 2 von 3. Die Abfrage ist gebaut, aber noch nicht gegen das echte System gelaufen.
+Stand: Schritt 3 von 3. Regeln und Live-Dashboard sind gebaut.
 Alle Schwellen stehen in [`config/regeln.json`](config/regeln.json).
 
 ## Abweichungen vom Auftrag
@@ -13,7 +13,7 @@ Geprüft gegen die offizielle OpenAPI-Beschreibung von Plenty, nicht gegen euer 
 | Status 3 bis 7.1 | Enthält Status 7, im Plenty-Standard "Warenausgang gebucht". Dort liegen vermutlich alle je versendeten Aufträge | Nur 3 bis 6.99 und zusätzlich 7.1 laden |
 | Nur `orderType=1` | Die Regel "Angebot ab Status 3" könnte nie anschlagen | Angebote (Typ 7) getrennt abfragen, nur für diese Regel |
 | Datum des letzten Statuswechsels | Steht nicht im Auftrag. `updatedAt` ändert sich bei jeder Bearbeitung | Aus `GET /rest/orders/status-history` lesen |
-| Nur Geändertes nachladen | Aufträge, die den Statusbereich verlassen oder gelöscht werden, blieben stehen | Änderungen ohne Statusfilter abfragen, dazu stündlich ein Vollabgleich |
+| Nur Geändertes nachladen | Aufträge, die den Statusbereich verlassen oder gelöscht werden, blieben stehen | Jede Minute alles laden: Es sind nur rund 180 Aufträge, also vier Abfragen |
 
 ## Aufbau
 
@@ -24,8 +24,8 @@ Geprüft gegen die offizielle OpenAPI-Beschreibung von Plenty, nicht gegen euer 
 - Alle Betrachter teilen sich einen Abruf pro Minute, damit mehrere Bildschirme das
   Limit nicht aufbrauchen. Laut Plenty sind es im Tarif Expand 200 Leseabrufe pro Minute
   und 166.000 pro Tag.
-- Vercel-Funktionen behalten nichts im Speicher. Ob ein Zwischenspeicher nötig ist oder
-  ein kompletter Abruf pro Minute reicht, hängt von der Auftragszahl aus Schritt 2 ab.
+- Statushistorie und Bestände werden einzeln nachgeladen und gemerkt, mit einer Obergrenze
+  pro Minute. Aufträge, die darauf warten, zählen nicht als "in Ordnung".
 - Bei Limit-Überschreitung wartet der Client die Zeit aus `Retry-After` ab.
 - Fällt der Abruf aus, ersetzt "Keine Verbindung zu Plenty seit HH:MM" die Liste.
   Das gilt auch, wenn der Browser den eigenen Server nicht erreicht.
@@ -45,9 +45,9 @@ Geprüft gegen die offizielle OpenAPI-Beschreibung von Plenty, nicht gegen euer 
 
 1. **Plan und Schwellen:** freigegeben.
 2. **Abfrage und Rohzahlen:** eine Seite mit der Anzahl je Status, Mandant und
-   Auftragstyp zum Abgleich mit Plenty (dieser Stand).
+   Auftragstyp zum Abgleich mit Plenty.
 3. **Regeln und Oberfläche:** je Regel ein Test "schlägt an" und einer
-   "schlägt nicht an", danach Dashboard, Passwortschutz und README.
+   "schlägt nicht an", Dashboard, Passwortschutz und README (dieser Stand).
 
 ## Für Schritt 2 nötig
 

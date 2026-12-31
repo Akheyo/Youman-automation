@@ -1,0 +1,65 @@
+.seite { max-width: 1500px; padding: 24px clamp(16px, 3vw, 48px) 48px; }
+.kopf { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 20px; }
+.kopf h1 { margin: 0; }
+.live { margin: 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+.punkt { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #15803d; margin-right: 6px; }
+
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; }
+.kachel { border-radius: 12px; padding: 14px 24px 18px; color: #fff; }
+.kachel dt { font-size: clamp(16px, 1.6vw, 24px); font-weight: 600; }
+.kachel dd { margin: 0; font-size: clamp(44px, 6vw, 88px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel.kritisch { background: #b42318; }
+.kachel.pruefen { background: #fbbf24; color: #422006; }
+.kachel.gut { background: #15803d; }
+.hinweis { margin: 14px 0 0; color: #475569; }
+
+.filter { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+.filter button { font: inherit; font-weight: 600; min-height: 48px; padding: 8px 18px; border: 2px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; cursor: pointer; }
+.filter button:hover { border-color: #1b48a6; }
+.filter button[aria-pressed='true'] { background: #122a63; border-color: #122a63; color: #fff; }
+.filter span { font-weight: 400; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+.gruppen { display: grid; gap: 20px; }
+.gruppe { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; }
+.gruppenkopf { display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
+.gruppe.kritisch .gruppenkopf { background: #fdecea; }
+.gruppe.pruefen .gruppenkopf { background: #fef3c7; }
+.gruppenkopf h2 { margin: 0; flex: 1; font-size: clamp(20px, 1.8vw, 28px); line-height: 1.25; color: #0f172a; }
+.anzahl { min-width: 48px; padding: 4px 10px; border-radius: 8px; text-align: center; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gruppe.kritisch .anzahl { background: #b42318; color: #fff; }
+.gruppe.pruefen .anzahl { background: #fbbf24; color: #422006; }
+.person { font-weight: 600; }
+.gruppe ul { list-style: none; margin: 0; padding: 0; }
+.gruppe li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; padding: 12px 20px; border-top: 1px solid #e2e8f0; }
+.nummer { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mitte, .rechts { display: flex; flex-direction: column; min-width: 0; }
+.mitte strong, .rechts strong { font-size: 20px; overflow-wrap: anywhere; }
+.rechts { text-align: right; font-variant-numeric: tabular-nums; }
+.rechts span { color: #475569; font-size: 16px; }
+.mehr { display: block; width: 100%; min-height: 48px; font: inherit; font-weight: 600; color: #1b48a6; background: #f8fafc; border: 0; border-top: 1px solid #e2e8f0; cursor: pointer; }
+.mehr:hover { background: #e8eefb; }
+.filter button:focus-visible, .mehr:focus-visible, .nummer:focus-visible, .unten summary:focus-visible { outline: 3px solid #1b48a6; outline-offset: 2px; }
+.mehr:focus-visible { outline-offset: -3px; }
+
+.leer { background: #15803d; color: #fff; border-radius: 12px; padding: 72px 24px; text-align: center; font-size: 24px; }
+.leer h2 { color: #fff; font-size: clamp(36px, 5vw, 72px); line-height: 1.1; margin: 0 0 12px; }
+.leer p { margin: 0; }
+
+.unten { margin-top: 20px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 20px; }
+.unten summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.unten ul { list-style: none; margin: 8px 0; padding: 0; }
+.unten li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid #e2e8f0; }
+.unten em { font-style: normal; font-size: 14px; margin-left: 10px; padding: 2px 8px; border-radius: 4px; background: #e2e8f0; }
+
+.voll { max-width: none; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 24px; }
+.voll h1 { font-size: clamp(32px, 5vw, 72px); }
+.voll p { margin: 8px 0; }
+.ausfall { background: #b42318; color: #fff; }
+.ausfall h1 { color: #fff; }
+
+@media (max-width: 700px) {
+  .kacheln { gap: 8px; }
+  .kachel { padding: 10px 12px 12px; }
+  .gruppe li { grid-template-columns: 1fr; }
+  .rechts { text-align: left; }
+}
