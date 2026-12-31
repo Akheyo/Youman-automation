@@ -4,6 +4,7 @@ Live-Dashboard für PlentyONE, nur lesend. Zeigt ausschließlich Aufträge, bei 
 nicht stimmt. Ist alles in Ordnung, ist die Seite leer und grün.
 
 - `/` Dashboard, aktualisiert sich jede Minute. `/?wer=Ludger` zeigt nur dessen Fälle
+- `/versand` Bildschirm fürs Lager, siehe unten
 - `/rohzahlen` Anzahl je Status und Mandant, dazu technische Prüfungen der Schnittstelle
 
 Fällt Plenty aus, ersetzt eine rote Meldung die ganze Seite. Kann eine Regel nicht geprüft
@@ -64,6 +65,24 @@ In Plenty die Auftragssuche nach Auftragstyp "Auftrag", Status und Mandant filte
 der Tabelle vergleichen. Kleine Abweichungen entstehen, wenn sich Aufträge zwischen beiden
 Abfragen bewegen; dann "Neu abfragen". Unter "Prüfungen" steht, ob alles vollständig geladen
 wurde und welche Felder für die Regeln vorhanden sind.
+
+## Versand-Bildschirm
+
+`/versand` läuft auf dem Fernseher im Lager: eine Seite ohne Scrollen, aktualisiert sich alle 20 Sekunden.
+Alles Einstellbare steht in [config/versand.json](config/versand.json).
+
+| Anzeige | Woher |
+|---|---|
+| Pakete, Speditionen, Nicht gefunden, Gerade im Versand | Anzahl je Auftragsstatus (`kacheln`) |
+| Heute verschickt, Tempokurve | Status ab 7 mit Warenausgang (Datumstyp 5) an diesem Tag |
+| Üblich | Durchschnitt der letzten 4 gleichen Wochentage, ohne Feiertage |
+| Deadline | Zahlungseingang (Datumstyp 3) plus `werktageNachZahlung`, Feiertage NRW ausgenommen |
+| Marktplatz-Frist | Datumstyp 8, falls gefüllt. Stand 29.12.2026 war er bei eBay, Amazon und Kaufland leer, dann gilt die Regel darüber |
+| Alte Aufträge | Zahlung (sonst Anlage) älter als `ignoriereAelterAlsTage`: zählen nirgends mit |
+
+Aufträge ohne Zahlungseingang zählen in den Kacheln mit, haben aber keine Deadline.
+Bei Ausfall steht groß "Keine Verbindung zu Plenty seit HH:MM", alte Zahlen verschwinden.
+Nach einer Veröffentlichung lädt sich der Bildschirm selbst neu.
 
 ## Entwicklung
 

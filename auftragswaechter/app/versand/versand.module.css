@@ -1,0 +1,45 @@
+/* Alles in rem, und 1rem wächst mit dem Bildschirm: passt immer auf eine Seite. */
+:global(html):has(.schirm),
+:global(html):has(.voll) { font-size: min(1vw, 1.7778vh); overflow: hidden; }
+
+.schirm, .voll {
+  --rot: #b91c1c; --gelb: #facc15; --gruen: #15803d;
+  position: fixed; inset: 0; background: #eef1f6; color: #0f172a;
+}
+.schirm {
+  display: grid; gap: 0.9rem; padding: 0.9rem 1.2rem 1.2rem;
+  grid-template: 3.4rem 13.4rem minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 1fr);
+}
+.schirm h1, .schirm h2, .schirm p, .voll h1, .voll p { margin: 0; color: inherit; line-height: 1.15; }
+.kopf { grid-column: 1 / -1; display: flex; align-items: center; gap: 3rem; font-size: 1.9rem; }
+.kopf h1 { font-size: 2.8rem; }
+.stand { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.reihe { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; }
+.kachel, .diagramm { background: #fff; border-radius: 0.6rem; }
+.kachel { padding: 0.9rem 1.2rem; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.kachel h2 { font-size: 1.75rem; white-space: nowrap; }
+.kachel strong { font-size: 7rem; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.kachel p { font-size: 1.3rem; white-space: nowrap; }
+
+.kachel.gruen { background: var(--gruen); color: #fff; }
+.rot { background: var(--rot) !important; color: #fff; }
+.gelb { background: var(--gelb) !important; color: #0f172a; }
+.schirm .textGruen { color: var(--gruen); }
+.schirm .textRot { color: var(--rot); }
+
+.diagramm { display: flex; flex-direction: column; padding: 1.1rem 1.4rem; min-height: 0; }
+.diagramm h2 { font-size: 2.9rem; }
+.diagramm p { font-size: 1.5rem; }
+.kurve { flex: 1; min-height: 0; width: 100%; margin: 0.6rem 0; }
+.kurve text { font-size: 25px; fill: #475569; }
+.kurve .name { font-size: 30px; font-weight: 700; fill: #0f172a; }
+
+.rechts { display: grid; grid-template-rows: 1fr 1fr; gap: 0.9rem; min-height: 0; }
+.rechts .kachel h2 { font-size: 2.1rem; }
+.rechts .kachel strong { font-size: 9.5rem; }
+.rechts .kachel p { font-size: 1.6rem; }
+
+.voll { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 4rem; text-align: center; }
+.voll h1 { font-size: 7rem; }
+.voll p { font-size: 2.4rem; }

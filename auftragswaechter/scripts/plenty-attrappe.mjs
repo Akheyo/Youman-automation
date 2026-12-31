@@ -25,6 +25,31 @@ for (const [s, n] of Object.entries(process.env.LEER ? { 6.4: 12, 3: 5 } : ANZAH
       orderItems: [{ typeId: 1, itemVariationId: 500 + (i % 12), quantity: 1, warehouseId: 1, orderItemName: `Palettenregal Typ ${i % 12}`, variation: { weightG: i % 11 === 3 ? 0 : 900, stockLimitation: 1 } }],
     });
   }
+// Erfundener Versand: 6 Wochen Warenausgänge an Werktagen und offene Aufträge für den Bildschirm.
+const versendet = [];
+for (let t = 42; t >= 0; t--) {
+  const tag = new Date(Date.now() - t * TAG);
+  if ([0, 6].includes(tag.getDay())) continue;
+  const n = 14 + ((t * 5) % 9);
+  for (let i = 0; i < n; i++) {
+    const wa = new Date(tag).setHours(7, 30 + Math.round((i * 510) / n) + (t % 7), 0, 0);
+    if (wa <= Date.now()) versendet.push({ id: 5000 + versendet.length, typeId: 1, statusId: 7, plentyId: 14616, wa });
+  }
+}
+const OFFEN = { 5.5: 5, 5.6: 25, 5.8: 15, 5.9: 1, 6: 10, 6.2: 2 };
+const versandOffen = Object.entries(OFFEN)
+  .flatMap(([status, n]) => Array.from({ length: n }, () => Number(status)))
+  .map((statusId, i) => ({ id: 84000 + i, typeId: 1, statusId, plentyId: i % 5 ? 14616 : 14443 }));
+const HERKUNFT = [2.06, 0, 1, 14, 4.01, 102.01];
+const mitFeldern = ({ wa, ...a }) => ({
+  ...a,
+  referrerId: HERKUNFT[a.id % 6],
+  properties: [{ typeId: 2, value: a.statusId === 5.6 ? (a.id % 3 ? '7' : '8') : '6' }, { typeId: 4, value: 'fullyPaid' }],
+  dates: [
+    { typeId: 3, date: new Date((wa ?? Date.now()) - ((a.id * 3) % 11) * TAG * (wa ? 0.3 : 0.4)).toISOString() },
+    ...(wa ? [{ typeId: 5, date: new Date(wa).toISOString() }] : []),
+  ],
+});
 
 createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -48,10 +73,18 @@ createServer((req, res) => {
     const voll = !process.env.ALT && (q.getAll('with[]').length > 0 || q.get('lazyLoaded') === 'false');
     return seite(auftraege.filter((a) => a.typeId === Number(q.get('orderTypeId')) && a.statusId >= von && a.statusId <= bis), voll ? undefined : nurKopf);
   }
+  if (u.pathname === '/rest/orders' && q.has('outgoingItemsBookedAtFrom')) {
+    const von = Date.parse(q.get('outgoingItemsBookedAtFrom'));
+    const bis = Date.parse(q.get('outgoingItemsBookedAtTo') ?? '2999-01-01');
+    return seite(versendet.filter((a) => a.wa >= von && a.wa <= bis), mitFeldern);
+  }
+  if (u.pathname === '/rest/orders/shipping/presets') return sende(200, [{ id: 6, backendName: 'Beispiel-Paket' }, { id: 7, backendName: 'Beispiel-Spedition' }, { id: 8, backendName: 'Selbstabholung' }]);
+  if (u.pathname === '/rest/orders' && q.get('statusFrom') === '5.5')
+    return seite(versandOffen.filter((a) => a.statusId <= Number(q.get('statusTo'))), mitFeldern);
   if (u.pathname === '/rest/orders')
     return seite(auftraege.filter((a) => a.typeId === Number(q.get('orderType')) && a.statusId >= Number(q.get('statusFrom')) && a.statusId <= Number(q.get('statusTo'))));
   if (u.pathname === '/rest/orders/statuses') return seite(Object.entries(NAMEN).map(([s, n]) => ({ statusId: Number(s), names: { de: `[${s}] ${n}` } })));
-  if (u.pathname === '/rest/orders/referrers') return sende(200, [{ id: 1, backendName: 'Webshop' }, { id: 2, backendName: 'eBay' }]);
+  if (u.pathname === '/rest/orders/referrers') return sende(200, [{ id: 1, backendName: 'Webshop' }, { id: 2, backendName: 'eBay' }, { id: 14, backendName: 'Maschinensucher' }]);
   const h = u.pathname.match(/^\/rest\/orders\/(\d+)\/status-history$/);
   if (h) {
     const a = auftraege.find((x) => x.id === Number(h[1]));
