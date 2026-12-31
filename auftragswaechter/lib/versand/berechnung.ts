@@ -8,7 +8,7 @@ export interface VersandKonfig {
   /** Offene Aufträge, deren Zahlung (sonst Anlage) länger her ist, zählen nirgends mit. */
   ignoriereAelterAlsTage: number;
   statusVerschicktAb: number;
-  deadline: { werktageNachZahlung: number; marktplaetze: number[]; zusaetzlichFrei: string[] };
+  deadline: { werktageNachZahlung: number; ohneFristStatus: number[]; marktplaetze: number[]; zusaetzlichFrei: string[] };
   tempo: { von: string; bis: string; vergleichstage: number };
   zeitzone: string;
 }
@@ -45,8 +45,9 @@ export interface VersandDaten {
 
 const hauptherkunft = (a: Auftrag) => Math.floor(Number(a.referrerId));
 
-/** Letzter Tag, an dem der Auftrag raus muss. null = noch nicht bezahlt, also keine Frist. */
+/** Letzter Tag, an dem der Auftrag raus muss. null = keine Frist: nicht bezahlt oder Spedition/Abholung. */
 export function deadline(a: Auftrag, k: Pick<VersandKonfig, 'deadline' | 'zeitzone'>): string | null {
+  if (k.deadline.ohneFristStatus.includes(a.statusId)) return null;
   const markt = datum(a, DATUM.versandBis);
   if (markt && k.deadline.marktplaetze.includes(hauptherkunft(a))) return tag(markt, k.zeitzone);
   const bezahlt = datum(a, DATUM.bezahlt);
