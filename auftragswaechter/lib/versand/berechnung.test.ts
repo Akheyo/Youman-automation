@@ -45,6 +45,11 @@ describe('Deadline', () => {
     expect(deadline(auftrag({ ...d, referrerId: 1 }), konfig)).toBe('2026-12-30');
     expect(deadline(auftrag({ bezahlt: d.bezahlt, referrerId: 4.01 }), konfig)).toBe('2026-12-30');
   });
+  it('gibt es für Speditionen und Abholungen (5.6) nicht, auch nicht mit Versanddatum', () => {
+    const d = { statusId: 5.6, bezahlt: '2026-12-01T12:00:00+01:00' };
+    expect(deadline(auftrag(d), konfig)).toBeNull();
+    expect(deadline(auftrag({ ...d, versandBis: '2026-12-10T12:00:00+01:00', referrerId: 2.06 }), konfig)).toBeNull();
+  });
   it('gibt es ohne Zahlung nicht', () => expect(deadline(auftrag(), konfig)).toBeNull());
 });
 
@@ -109,6 +114,6 @@ it('berechnet den ganzen Bildschirm', () => {
   expect(r.offen).toEqual({ gesamt: 5, pakete: 1, speditionen: 2, nichtGefunden: 1, imVersand: 1 });
   expect(r.verschicktHeute).toBe(2);
   expect(r.deadlineHeute).toEqual({ gesamt: 2, verschickt: 1 });
-  expect(r.ueberfaellig).toEqual({ anzahl: 2, aeltesterTage: 27 });
+  expect(r.ueberfaellig).toEqual({ anzahl: 1, aeltesterTage: 27 }); // nur Auftrag 3, die Spedition (2) hat keine Frist
   expect(r.woche).toEqual({ diese: 3, vorige: 1 });
 });

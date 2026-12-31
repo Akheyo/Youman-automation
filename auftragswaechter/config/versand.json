@@ -11,6 +11,7 @@
   "statusVerschicktAb": 7,
   "deadline": {
     "werktageNachZahlung": 1,
+    "ohneFristStatus": [5.6],
     "marktplaetze": [2, 4, 102],
     "zusaetzlichFrei": []
   },

@@ -40,6 +40,7 @@ Alles Einstellbare steht in [config/versand.json](config/versand.json).
 | Heute verschickt, Tempokurve | Status ab 7 mit Warenausgang (Datumstyp 5) an diesem Tag |
 | Üblich | Durchschnitt der letzten 4 gleichen Wochentage, ohne Feiertage |
 | Deadline | Zahlungseingang (Datumstyp 3) plus `werktageNachZahlung`, Feiertage NRW ausgenommen |
+| Ohne Frist | Status in `ohneFristStatus` (5.6 Spedition/Selbstabholung) zählt weder als überfällig noch bei „Muss heute raus“ |
 | Marktplatz-Frist | Datumstyp 8, falls gefüllt. Stand 29.12.2026 war er bei eBay, Amazon und Kaufland leer, dann gilt die Regel darüber |
 | Alte Aufträge | Zahlung (sonst Anlage) älter als `ignoriereAelterAlsTage`: zählen nirgends mit |
 
